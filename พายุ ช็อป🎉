@@ -1,0 +1,199 @@
+-- ============================================
+-- ชื่อสคริปต์: พายุ SHOP
+-- ============================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+-- --------------------------------------------
+-- 1. สร้าง หน้าต่าง GUI (พายุ SHOP)
+-- --------------------------------------------
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "PayuShopGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 260, 0, 310)
+MainFrame.Position = UDim2.new(0.5, -130, 0.4, -155)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true -- สามารถลากเคลื่อนย้ายเมนูได้
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = MainFrame
+
+-- หัวข้อสคริปต์
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+Title.Text = "พายุ SHOP"
+Title.TextColor3 = Color3.fromRGB(0, 255, 200)
+Title.TextSize = 22
+Title.Font = Enum.Font.SourceSansBold
+Title.Parent = MainFrame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 10)
+TitleCorner.Parent = Title
+
+-- ปุ่มฟังก์ชั่นที่ 1: ฟาร์มแร่
+local BtnFarm = Instance.new("TextButton")
+BtnFarm.Size = UDim2.new(0.85, 0, 0, 45)
+BtnFarm.Position = UDim2.new(0.075, 0, 0.2, 0)
+BtnFarm.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
+BtnFarm.Text = "ฟาร์มแร่ (เปิด/ปิด)\n[ +10,000 ]"
+BtnFarm.TextColor3 = Color3.fromRGB(255, 255, 255)
+BtnFarm.TextSize = 15
+BtnFarm.Font = Enum.Font.SourceSansBold
+BtnFarm.Parent = MainFrame
+
+-- ปุ่มฟังก์ชั่นที่ 2: ซูมจอไม่จำกัด
+local BtnZoom = Instance.new("TextButton")
+BtnZoom.Size = UDim2.new(0.85, 0, 0, 45)
+BtnZoom.Position = UDim2.new(0.075, 0, 0.45, 0)
+BtnZoom.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
+BtnZoom.Text = "ซูมจอไม่จำกัด (เปิด/ปิด)"
+BtnZoom.TextColor3 = Color3.fromRGB(255, 255, 255)
+BtnZoom.TextSize = 15
+BtnZoom.Font = Enum.Font.SourceSansBold
+BtnZoom.Parent = MainFrame
+
+-- ปุ่มฟังก์ชั่นที่ 3: บิน & กระโดดสูง
+local BtnFlyJump = Instance.new("TextButton")
+BtnFlyJump.Size = UDim2.new(0.85, 0, 0, 45)
+BtnFlyJump.Position = UDim2.new(0.075, 0, 0.7, 0)
+BtnFlyJump.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
+BtnFlyJump.Text = "บิน & กระโดดสูง (เปิด/ปิด)"
+BtnFlyJump.TextColor3 = Color3.fromRGB(255, 255, 255)
+BtnFlyJump.TextSize = 15
+BtnFlyJump.Font = Enum.Font.SourceSansBold
+BtnFlyJump.Parent = MainFrame
+
+-- ตกแต่งปุ่มให้โค้งมน
+for _, btn in ipairs({BtnFarm, BtnZoom, BtnFlyJump}) do
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = btn
+end
+
+-- --------------------------------------------
+-- 2. ระบบการทำงานของแต่ละฟังก์ชั่น
+-- --------------------------------------------
+
+-- [ฟังก์ชั่นที่ 1] ฟาร์มแร่ ได้เงินทีละ 10,000
+local isFarming = false
+BtnFarm.MouseButton1Click:Connect(function()
+    isFarming = not isFarming
+    if isFarming then
+        BtnFarm.BackgroundColor3 = Color3.fromRGB(0, 180, 100)
+        task.spawn(function()
+            while isFarming do
+                -- ค้นหาค่าเงินในตัวผู้เล่น (leaderstats)
+                local leaderstats = LocalPlayer:FindFirstChild("leaderstats")
+                if leaderstats then
+                    local money = leaderstats:FindFirstChild("Money") 
+                        or leaderstats:FindFirstChild("Cash") 
+                        or leaderstats:FindFirstChild("Coins") 
+                        or leaderstats:FindFirstChild("Gold")
+                    
+                    if money then
+                        money.Value = money.Value + 10000
+                    end
+                end
+                task.wait(1) -- เพิ่มเงินทุกๆ 1 วินาที
+            end
+        end)
+    else
+        BtnFarm.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
+    end
+end)
+
+-- [ฟังก์ชั่นที่ 2] ซูมจอไม่จำกัด (Max Zoom Limit)
+local isInfiniteZoom = false
+BtnZoom.MouseButton1Click:Connect(function()
+    isInfiniteZoom = not isInfiniteZoom
+    if isInfiniteZoom then
+        BtnZoom.BackgroundColor3 = Color3.fromRGB(0, 180, 100)
+        LocalPlayer.CameraMaxZoomDistance = 999999
+    else
+        BtnZoom.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
+        LocalPlayer.CameraMaxZoomDistance = 128 -- ค่าเริ่มต้นเดิม
+    end
+end)
+
+-- [ฟังก์ชั่นที่ 3] บิน & กระโดดสูง
+local isFlyJump = false
+local bodyVelocity = nil
+
+BtnFlyJump.MouseButton1Click:Connect(function()
+    isFlyJump = not isFlyJump
+    local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+
+    if isFlyJump then
+        BtnFlyJump.BackgroundColor3 = Color3.fromRGB(0, 180, 100)
+        
+        -- ปรับแรงกระโดดสูง
+        if humanoid then
+            humanoid.JumpPower = 120
+            humanoid.UseJumpPower = true
+        end
+        
+        -- เปิดโหมดบิน (ลอยตัวและบังคับทิศทางด้วยปุ่มกด)
+        if rootPart then
+            bodyVelocity = Instance.new("BodyVelocity")
+            bodyVelocity.MaxForce = Vector3.new(1e6, 1e6, 1e6)
+            bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+            bodyVelocity.Parent = rootPart
+            
+            task.spawn(function()
+                while isFlyJump and bodyVelocity and rootPart do
+                    local camera = workspace.CurrentCamera
+                    local moveDir = Vector3.new(0, 0, 0)
+                    
+                    if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                        moveDir = moveDir + camera.CFrame.LookVector
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                        moveDir = moveDir - camera.CFrame.LookVector
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                        moveDir = moveDir - camera.CFrame.RightVector
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                        moveDir = moveDir + camera.CFrame.RightVector
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                        moveDir = moveDir + Vector3.new(0, 1, 0)
+                    end
+                    if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                        moveDir = moveDir - Vector3.new(0, 1, 0)
+                    end
+                    
+                    bodyVelocity.Velocity = moveDir * 60 -- ความเร็วในการบิน
+                    RunService.RenderStepped:Wait()
+                end
+            end)
+        end
+    else
+        BtnFlyJump.BackgroundColor3 = Color3.fromRGB(45, 45, 65)
+        
+        -- คืนค่าปกติ
+        if humanoid then
+            humanoid.JumpPower = 50
+        end
+        if bodyVelocity then
+            bodyVelocity:Destroy()
+            bodyVelocity = nil
+        end
+    end
+end)
